@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>蹇冪悊鐘舵€佸疄鏃剁洃娴?/title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    display: flex; justify-content: center; align-items: center;
+    padding: 20px;
+}
+.container {
+    background: #fff; border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    width: 100%; max-width: 720px; padding: 40px;
+}
+h1 { text-align: center; color: #4a5568; font-size: 28px; margin-bottom: 8px; }
+.subtitle { text-align: center; color: #a0aec0; font-size: 14px; margin-bottom: 30px; }
+
+.progress-bar {
+    height: 8px; background: #e2e8f0; border-radius: 4px; margin-bottom: 30px; overflow: hidden;
+}
+.progress-fill {
+    height: 100%; background: linear-gradient(90deg, #667eea, #764ba2);
+    border-radius: 4px; transition: width 0.4s ease;
+}
+
+.question-block { display: none; }
+.question-block.active { display: block; }
+.question-text {
+    font-size: 18px; color: #2d3748; font-weight: 600; margin-bottom: 20px; line-height: 1.6;
+}
+
+.options { display: flex; flex-direction: column; gap: 10px; }
+.option {
+    display: flex; align-items: center; padding: 15px 20px;
+    border: 2px solid #e2e8f0; border-radius: 12px;
+    cursor: pointer; transition: all 0.2s;
+    font-size: 16px; color: #4a5568;
+}
+.option:hover { border-color: #667eea; background: #f7f0ff; }
+.option.selected { border-color: #667eea; background: #ede4ff; color: #553c9a; }
+
+.nav-buttons { display: flex; justify-content: space-between; margin-top: 30px; }
+.btn {
+    padding: 12px 30px; border-radius: 10px; font-size: 16px; cursor: pointer;
+    border: none; transition: all 0.2s; font-weight: 600;
+}
+.btn-prev { background: #e2e8f0; color: #4a5568; }
+.btn-prev:hover { background: #cbd5e0; }
+.btn-next { background: linear-gradient(135deg, #667eea, #764ba2); color: #fff; }
+.btn-next:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(102,126,234,0.4); }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn-prev:first-child { visibility: hidden; }
+
+.result-section { display: none; }
+.result-section.active { display: block; }
+.result-card {
+    background: linear-gradient(135deg, #f7f0ff, #ede4ff);
+    border-radius: 16px; padding: 30px; text-align: center; margin-bottom: 24px;
+}
+.score-big { font-size: 64px; font-weight: 800; background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.score-label { color: #718096; font-size: 14px; margin-top: 4px; }
+.level-tag {
+    display: inline-block; padding: 6px 20px; border-radius: 20px;
+    font-size: 15px; font-weight: 600; margin-top: 8px;
+}
+
+.dimension-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 24px; }
+.dim-card {
+    background: #f7fafc; border-radius: 12px; padding: 16px; text-align: center;
+}
+.dim-name { font-size: 13px; color: #718096; margin-bottom: 6px; }
+.dim-score { font-size: 28px; font-weight: 700; color: #4a5568; }
+.dim-bar { height: 6px; background: #e2e8f0; border-radius: 3px; margin-top: 8px; overflow: hidden; }
+.dim-bar-fill { height: 100%; border-radius: 3px; transition: width 0.6s ease; }
+
+.advice-section { margin-top: 20px; }
+.advice-title { font-size: 18px; font-weight: 700; color: #2d3748; margin-bottom: 14px; }
+.advice-card {
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px 20px; margin-bottom: 10px;
+}
+.advice-card h3 { font-size: 15px; color: #553c9a; margin-bottom: 6px; }
+.advice-card p { font-size: 14px; color: #718096; line-height: 1.7; }
+.advice-tag {
+    display: inline-block; padding: 3px 12px; border-radius: 12px;
+    font-size: 12px; font-weight: 600; margin-right: 6px;
+}
+.tag-urgent { background: #fed7d7; color: #c53030; }
+.tag-important { background: #feebc8; color: #c05621; }
+.tag-daily { background: #c6f6d5; color: #276749; }
+
+.restart-btn {
+    display: block; margin: 30px auto 0; padding: 14px 40px;
+    background: #fff; border: 2px solid #667eea; color: #667eea;
+    border-radius: 10px; font-size: 16px; cursor: pointer; font-weight: 600;
+}
+.restart-btn:hover { background: #667eea; color: #fff; }
+
+.welcome { text-align: center; }
+.welcome p { color: #718096; line-height: 1.8; margin-bottom: 20px; font-size: 15px; }
+.start-btn {
+    padding: 14px 50px; font-size: 18px;
+    background: linear-gradient(135deg, #667eea, #764ba2); color: #fff;
+    border: none; border-radius: 12px; cursor: pointer; font-weight: 700;
+    margin-top: 10px;
+}
+.start-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(102,126,234,0.4); }
+</style>
+</head>
+<body>
+<div class="container" id="app">
+    <!-- 娆㈣繋椤?-->
+    <div class="welcome" id="welcome">
+        <h1>蹇冪悊鐘舵€佸疄鏃剁洃娴?/h1>
+        <div class="subtitle">鍩轰簬涓撲笟蹇冪悊瀛﹂噺琛?路 鍗虫椂鍒嗘瀽 路 涓€у寲寤鸿</div>
+        <p>
+            鏈祴璇勪粠<b>鎯呯华鐘舵€併€佺劍铏戞按骞炽€佸帇鍔涙劅鐭ャ€佺潯鐪犺川閲忋€佺ぞ浜ゅ姛鑳姐€佽嚜鎴戞晥鑳?/b><br>
+            鍏釜缁村害鍏ㄩ潰璇勪及鎮ㄥ綋鍓嶇殑蹇冪悊鐘舵€併€?br>
+            鍏?18 閬撻鐩紝棰勮鑰楁椂 3-5 鍒嗛挓銆?        </p>
+        <button class="start-btn" onclick="startQuiz()">寮€濮嬫祴璇?/button>
+    </div>
+
+    <!-- 棰樼洰鍖哄煙 -->
+    <div id="quiz-area" style="display:none;">
+        <h1>蹇冪悊鐘舵€佹祴璇?/h1>
+        <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+        <div id="questions-container"></div>
+        <div class="nav-buttons">
+            <button class="btn btn-prev" id="prevBtn" onclick="prevQuestion()">涓婁竴棰?/button>
+            <button class="btn btn-next" id="nextBtn" onclick="nextQuestion()">涓嬩竴棰?/button>
+        </div>
+    </div>
+
+    <!-- 缁撴灉椤?-->
+    <div id="result-area" style="display:none;">
+        <h1>娴嬭瘎鎶ュ憡</h1>
+        <div class="subtitle" id="report-date"></div>
+        <div id="result-content"></div>
+        <button class="restart-btn" onclick="restart()">閲嶆柊娴嬭瘎</button>
+    </div>
+</div>
+
+<script>
+const questions = [
+    // 鎯呯华鐘舵€?(1-3)
+    { id:1, text:"鏈€杩戜竴鍛紝鎮ㄦ槸鍚︾粡甯告劅鍒版儏缁綆钀芥垨娌抚锛?, dimension:"鎯呯华鐘舵€?, options:["瀹屽叏娌℃湁","鍋跺皵鏈夊嚑澶?,"瓒呰繃涓€鍗婄殑澶╂暟","鍑犱箮姣忓ぉ"] },
+    { id:2, text:"鎮ㄦ槸鍚﹀骞虫椂鎰熷叴瓒ｇ殑娲诲姩澶卞幓浜嗗叴瓒ｆ垨涔愯叮锛?, dimension:"鎯呯华鐘舵€?, options:["瀹屽叏娌℃湁","鏈変竴鐐?,"姣旇緝鏄庢樉","闈炲父涓ラ噸"] },
+    { id:3, text:"鎮ㄦ槸鍚︽劅鍒扮簿鍔涗笉瓒虫垨鐤叉儷锛屽嵆浣挎病鏈夊仛澶浜嬫儏锛?, dimension:"鎯呯华鐘舵€?, options:["浠庝笉","鍋跺皵","缁忓父","鎬绘槸"] },
+    // 鐒﹁檻姘村钩 (4-6)
+    { id:4, text:"鎮ㄦ槸鍚︾粡甯告劅鍒扮揣寮犮€佺劍铏戞垨涓嶅畨锛?, dimension:"鐒﹁檻姘村钩", options:["瀹屽叏娌℃湁","鍋跺皵","缁忓父","鍑犱箮鎬绘槸"] },
+    { id:5, text:"鎮ㄦ槸鍚︿細鍥犱负鎷呭咖鑰岄毦浠ユ帶鍒惰嚜宸辩殑鎬濈华锛?, dimension:"鐒﹁檻姘村钩", options:["浠庝笉","鍋跺皵","缁忓父","鎬绘槸"] },
+    { id:6, text:"鎮ㄦ槸鍚﹀嚭鐜拌繃蹇冩厡銆佸嚭姹椼€佹墜鎶栫瓑韬綋绱у紶鍙嶅簲锛?, dimension:"鐒﹁檻姘村钩", options:["浠庢湭","寰堝皯","鏈夋椂","棰戠箒"] },
+    // 鍘嬪姏鎰熺煡 (7-9)
+    { id:7, text:"鎮ㄦ槸鍚﹁寰楃敓娲讳腑鐨勫帇鍔涜鎮ㄩ毦浠ュ簲瀵癸紵", dimension:"鍘嬪姏鎰熺煡", options:["瀹屽叏娌℃湁","杞诲井","涓瓑","闈炲父涓ラ噸"] },
+    { id:8, text:"鎮ㄦ槸鍚﹀洜涓哄帇鍔涜€屽嚭鐜扮潯鐪犻棶棰橈紵", dimension:"鍘嬪姏鎰熺煡", options:["浠庝笉","鍋跺皵","缁忓父","鍑犱箮姣忔櫄"] },
+    { id:9, text:"鎮ㄦ槸鍚︽劅鍒拌嚜宸辨棤娉曟帉鎺х敓娲讳腑鐨勯噸瑕佷簨鎯咃紵", dimension:"鍘嬪姏鎰熺煡", options:["瀹屽叏鑳芥帉鎺?,"鍩烘湰鑳芥帉鎺?,"姣旇緝鍥伴毦","瀹屽叏澶辨帶"] },
+    // 鐫＄湢璐ㄩ噺 (10-12)
+    { id:10, text:"鎮ㄥ叆鐫￠渶瑕佸闀挎椂闂达紵", dimension:"鐫＄湢璐ㄩ噺", options:["15鍒嗛挓浠ュ唴","15-30鍒嗛挓","30-60鍒嗛挓","瓒呰繃1灏忔椂"] },
+    { id:11, text:"鎮ㄥ闂存槸鍚︿細涓€旈啋鏉ユ垨杩囨棭閱掓潵锛?, dimension:"鐫＄湢璐ㄩ噺", options:["浠庝笉","姣忓懆1-2娆?,"姣忓懆3-4娆?,"鍑犱箮姣忔櫄"] },
+    { id:12, text:"鎮ㄩ啋鏉ュ悗鏄惁鎰熻绮惧姏鎭㈠銆佷紤鎭厖鍒嗭紵", dimension:"鐫＄湢璐ㄩ噺", options:["鎬绘槸","缁忓父","鍋跺皵","浠庝笉"] },
+    // 绀句氦鍔熻兘 (13-15)
+    { id:13, text:"鎮ㄦ槸鍚︿富鍔ㄥ洖閬跨ぞ浜ゆ椿鍔ㄦ垨涓庝汉鎺ヨЕ锛?, dimension:"绀句氦鍔熻兘", options:["浠庝笉","鍋跺皵","缁忓父","鎬绘槸鍥為伩"] },
+    { id:14, text:"鍦ㄧぞ浜ゅ満鍚堜腑锛屾偍鏄惁鎰熷埌鑷湪鍜屾斁鏉撅紵", dimension:"绀句氦鍔熻兘", options:["闈炲父鑷湪","姣旇緝鏀炬澗","鏈変簺绱у紶","闈炲父绱у紶"] },
+    { id:15, text:"閬囧埌鍥伴毦鏃讹紝鎮ㄦ槸鍚︽湁浜哄彲浠ュ€捐瘔鎴栨眰鍔╋紵", dimension:"绀句氦鍔熻兘", options:["鏈夊緢澶氫汉","鏈夊嚑涓汉","鍙湁涓€浜?,"瀹屽叏娌℃湁"] },
+    // 鑷垜鏁堣兘 (16-18)
+    { id:16, text:"鎮ㄥ鑷繁瑙ｅ喅闂鐨勮兘鍔涙湁澶氬皯淇″績锛?, dimension:"鑷垜鏁堣兘", options:["闈炲父鏈変俊蹇?,"姣旇緝鏈変俊蹇?,"涓嶅お鏈変俊蹇?,"瀹屽叏娌′俊蹇?] },
+    { id:17, text:"闈㈠鎸戞垬鏃讹紝鎮ㄦ槸鍚︾浉淇¤嚜宸辫兘澶熷簲瀵癸紵", dimension:"鑷垜鏁堣兘", options:["鎬绘槸鐩镐俊","缁忓父鐩镐俊","鍋跺皵鐩镐俊","浠庝笉鐩镐俊"] },
+    { id:18, text:"鎮ㄥ鑷繁褰撳墠鐨勬暣浣撶敓娲荤姸鎬佹弧鎰忓悧锛?, dimension:"鑷垜鏁堣兘", options:["闈炲父婊℃剰","姣旇緝婊℃剰","涓嶅お婊℃剰","闈炲父涓嶆弧鎰?] }
+];
+
+let currentQ = 0;
+let answers = {};
+let selectedOption = null;
+
+function startQuiz() {
+    document.getElementById('welcome').style.display = 'none';
+    document.getElementById('quiz-area').style.display = 'block';
+    document.getElementById('result-area').style.display = 'none';
+    currentQ = 0; answers = {};
+    renderQuestion();
+}
+
+function renderQuestion() {
+    if (currentQ >= questions.length) { showResult(); return; }
+    const q = questions[currentQ];
+    const container = document.getElementById('questions-container');
+    container.innerHTML = '';
+    const block = document.createElement('div');
+    block.className = 'question-block active';
+    block.innerHTML = `
+        <div class="question-text">${currentQ+1}. ${q.text}</div>
+        <div class="options">
+            ${q.options.map((o,i) => `
+                <div class="option${answers[q.id]===i?' selected':''}" onclick="selectOption(${i})">
+                    ${o}
+                </div>`).join('')}
+        </div>`;
+    container.appendChild(block);
+    selectedOption = answers[q.id] !== undefined ? answers[q.id] : null;
+    document.getElementById('progress').style.width = ((currentQ/questions.length)*100)+'%';
+    updateNavButtons();
+}
+
+function selectOption(idx) {
+    selectedOption = idx;
+    answers[questions[currentQ].id] = idx;
+    const allOpts = document.querySelectorAll('.option');
+    allOpts.forEach((o,i) => o.classList.toggle('selected', i===idx));
+}
+
+function nextQuestion() {
+    if (selectedOption === null) { alert('璇峰厛閫夋嫨涓€涓€夐」'); return; }
+    if (currentQ < questions.length - 1) {
+        currentQ++;
+        selectedOption = answers[questions[currentQ].id] !== undefined ? answers[questions[currentQ].id] : null;
+        renderQuestion();
+    } else {
+        showResult();
+    }
+}
+
+function prevQuestion() {
+    if (currentQ > 0) { currentQ--; renderQuestion(); }
+}
+
+function updateNavButtons() {
+    document.getElementById('prevBtn').style.visibility = currentQ === 0 ? 'hidden' : 'visible';
+    document.getElementById('nextBtn').textContent = currentQ === questions.length-1 ? '鏌ョ湅缁撴灉' : '涓嬩竴棰?;
+}
+
+function showResult() {
+    document.getElementById('quiz-area').style.display = 'none';
+    document.getElementById('result-area').style.display = 'block';
+    document.getElementById('report-date').textContent = '娴嬭瘎鏃堕棿锛? + new Date().toLocaleString();
+
+    const dims = ['鎯呯华鐘舵€?,'鐒﹁檻姘村钩','鍘嬪姏鎰熺煡','鐫＄湢璐ㄩ噺','绀句氦鍔熻兘','鑷垜鏁堣兘'];
+    const dimScores = {};
+    dims.forEach(d => { dimScores[d] = 0; });
+
+    questions.forEach(q => {
+        if (answers[q.id] !== undefined) dimScores[q.dimension] += answers[q.id];
+    });
+
+    // 姣忎釜缁村害3棰橈紝姣忛0-3锛屾€诲垎0-9
+    const totalScore = Object.values(dimScores).reduce((a,b)=>a+b,0);
+    const maxScore = 54;
+    const ratio = totalScore / maxScore;
+
+    let level, levelColor, levelBg;
+    if (totalScore <= 10) { level='蹇冪悊鐘舵€佽壇濂?; levelColor='#38a169'; levelBg='#c6f6d5'; }
+    else if (totalScore <= 22) { level='杞诲害蹇冪悊鍥版壈'; levelColor='#d69e2e'; levelBg='#fefcbf'; }
+    else if (totalScore <= 36) { level='涓害蹇冪悊鍥版壈'; levelColor='#dd6b20'; levelBg='#feebc8'; }
+    else { level='閲嶅害蹇冪悊鍥版壈'; levelColor='#c53030'; levelBg='#fed7d7'; }
+
+    const dimInfo = dims.map(d => {
+        const s = dimScores[d];
+        const pct = Math.round((s/9)*100);
+        const color = s<=2 ? '#38a169' : s<=4 ? '#d69e2e' : s<=6 ? '#dd6b20' : '#c53030';
+        const label = s<=2 ? '姝ｅ父' : s<=4 ? '杞诲害' : s<=6 ? '涓害' : '鏄捐憲';
+        return {name:d, score:s, pct, color, label};
+    });
+
+    const dimCardsHTML = dimInfo.map(d => `
+        <div class="dim-card">
+            <div class="dim-name">${d.name}</div>
+            <div class="dim-score">${d.score}<span style="font-size:14px;color:#a0aec0;">/9</span></div>
+            <div class="dim-bar"><div class="dim-bar-fill" style="width:${d.pct}%;background:${d.color};"></div></div>
+            <div style="font-size:12px;color:${d.color};margin-top:4px;">${d.label}</div>
+        </div>`).join('');
+
+    const advice = generateAdvice(ratio, dimInfo);
+
+    const dimAdviceHTML = dimInfo.filter(d=>d.score>=4).map(d=>`
+        <div class="advice-card">
+            <h3>${d.name} 路 ${d.label}</h3>
+            <p>${getDimAdvice(d.name, d.score)}</p>
+        </div>`).join('');
+
+    document.getElementById('result-content').innerHTML = `
+        <div class="result-card">
+            <div class="score-label">缁煎悎蹇冪悊鎸囨暟</div>
+            <div class="score-big">${totalScore}</div>
+            <div class="score-label">/ ${maxScore} 鍒?/div>
+            <div class="level-tag" style="background:${levelBg};color:${levelColor};">${level}</div>
+        </div>
+        <div class="dimension-grid">${dimCardsHTML}</div>
+        <div class="advice-section">
+            <div class="advice-title">涓€у寲寤鸿</div>
+            ${advice.urgent.map(a=>`<div class="advice-card"><span class="advice-tag tag-urgent">绔嬪嵆琛屽姩</span><h3>${a.title}</h3><p>${a.content}</p></div>`).join('')}
+            ${advice.important.map(a=>`<div class="advice-card"><span class="advice-tag tag-important">閲嶈</span><h3>${a.title}</h3><p>${a.content}</p></div>`).join('')}
+            ${dimAdviceHTML}
+            ${advice.daily.map(a=>`<div class="advice-card"><span class="advice-tag tag-daily">鏃ュ父缁存姢</span><h3>${a.title}</h3><p>${a.content}</p></div>`).join('')}
+        </div>`;
+
+    // 婊氬姩鍒伴《閮?    window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function generateAdvice(ratio, dimInfo) {
+    const urgent = [], important = [], daily = [];
+
+    // 楂橀闄╁缓璁?    const highDims = dimInfo.filter(d => d.score >= 6);
+    if (highDims.length > 0) {
+        urgent.push({
+            title: '瀵绘眰涓撲笟甯姪',
+            content: '鎮ㄧ殑娴嬭瘎缁撴灉鏄剧ず瀛樺湪杈冩槑鏄剧殑蹇冪悊鍥版壈銆傚缓璁敖蹇挩璇㈠績鐞嗗尰鐢熸垨鎷ㄦ墦蹇冪悊鎻村姪鐑嚎锛堝叏鍥?4灏忔椂蹇冪悊鎻村姪鐑嚎锛?00-161-9995锛夈€傝繖涓嶆槸杞急鐨勮〃鐜帮紝鑰屾槸瀵硅嚜宸辫礋璐ｇ殑鍕囨暍涓€姝ャ€?
+        });
+    }
+
+    if (ratio > 0.5) {
+        important.push({
+            title: '寤虹珛瑙勫緥鐨勪綔鎭?,
+            content: '璁惧畾鍥哄畾鐨勮捣搴婂拰鍏ョ潯鏃堕棿锛屽嵆浣垮懆鏈篃灏介噺淇濇寔涓€鑷淬€傝寰嬩綔鎭槸蹇冪悊鍋ュ悍鐨勫熀鐭筹紝鏈夊姪浜庣ǔ瀹氭儏缁拰鎻愬崌绮惧姏銆?
+        });
+        important.push({
+            title: '姣忔棩姝ｅ康缁冧範',
+            content: '姣忓ぉ鑺?-10鍒嗛挓杩涜姝ｅ康鍐ユ兂锛氭壘涓€涓畨闈欑殑鍦版柟鍧愪笅锛屼笓娉ㄤ簬鍛煎惛锛屽綋鎬濈华椋樿蛋鏃舵俯鏌斿湴灏嗘敞鎰忓姏甯﹀洖銆傜爺绌惰〃鏄庯紝鍧氭寔8鍛ㄦ蹇电粌涔犲彲鏄捐憲闄嶄綆鐒﹁檻姘村钩銆傛帹鑽怉pp锛欻eadspace銆佹疆姹愩€?
+        });
+    }
+
+    // 閽堝鎬у缓璁?    const anxietyDim = dimInfo.find(d=>d.name==='鐒﹁檻姘村钩');
+    if (anxietyDim && anxietyDim.score >= 4) {
+        important.push({
+            title: '绠＄悊鐒﹁檻鐨勫疄鐢ㄦ妧宸?,
+            content: '鈶?4-7-8鍛煎惛娉曪細鍚告皵4绉掞紝灞忔伅7绉掞紝缂撴參鍛兼皵8绉掞紝閲嶅3-5娆★紱鈶?鍐欎笅鎷呭咖娓呭崟骞舵爣娉ㄥ彲鎺?涓嶅彲鎺э紝涓撴敞浜庡彲鎺ч儴鍒嗭紱鈶?闄愬埗鍜栧暋鍥犳憚鍏ワ紝姣忓ぉ涓嶈秴杩囦竴鏉挅鍟°€?
+        });
+    }
+
+    const sleepDim = dimInfo.find(d=>d.name==='鐫＄湢璐ㄩ噺');
+    if (sleepDim && sleepDim.score >= 4) {
+        important.push({
+            title: '鏀瑰杽鐫＄湢璐ㄩ噺',
+            content: '鈶?鐫″墠1灏忔椂鍏抽棴鎵€鏈夌數瀛愬睆骞曪紱鈶?鍗у娓╁害淇濇寔鍦?8-22掳C锛涒憿 閬垮厤鐫″墠楗厭锛岄厭绮句細鐮村潖娣卞害鐫＄湢锛涒懀 濡傛灉韬轰笅20鍒嗛挓浠嶆棤娉曞叆鐫★紝璧峰簥鍋氫簺鏀炬澗娲诲姩锛屾湁鍥版剰鍐嶅洖搴娿€?
+        });
+    }
+
+    const socialDim = dimInfo.find(d=>d.name==='绀句氦鍔熻兘');
+    if (socialDim && socialDim.score >= 4) {
+        important.push({
+            title: '閲嶅缓绀句氦杩炴帴',
+            content: '浠庡皬鑼冨洿銆佷綆鍘嬪姏鐨勭ぞ浜ゅ紑濮嬶細绾︿竴浣嶈€佹湅鍙嬪枬鍜栧暋锛屽弬鍔犲叴瓒ｅ皬缁勬椿鍔紝鎴栬€呮瘡澶╃粰涓€浣嶄翰鍙嬪彂涓€鏉￠棶鍊欐秷鎭€傜ぞ浼氭敮鎸佹槸鎶靛尽蹇冪悊闂鏈€寮虹殑淇濇姢鍥犵礌涔嬩竴銆?
+        });
+    }
+
+    // 鏃ュ父缁存姢
+    if (ratio <= 0.5) {
+        daily.push({
+            title: '淇濇寔杩愬姩涔犳儻',
+            content: '姣忓懆鑷冲皯150鍒嗛挓涓瓑寮哄害杩愬姩锛堝蹇蛋銆佹父娉炽€侀獞琛岋級銆傝繍鍔ㄨ兘淇冭繘鍐呭暋鑲藉垎娉岋紝鏄ぉ鐒剁殑鎶楁姂閮佸墏銆?
+        });
+        daily.push({
+            title: '鍩瑰吇鎰熸仼蹇冩€?,
+            content: '姣忓ぉ鐫″墠鍐欎笅3浠朵粖澶╄浣犳劅鎭╃殑浜嬫儏锛屾棤璁哄ぇ灏忋€傝繖涓畝鍗曠殑涔犳儻宸茶鐮旂┒璇佸疄鑳芥寔缁彁鍗囧垢绂忔劅鍜岀敓娲绘弧鎰忓害銆?
+        });
+        daily.push({
+            title: '瀹氭湡蹇冪悊浣撴',
+            content: '寤鸿姣?-2涓湀閲嶆柊杩涜涓€娆℃祴璇勶紝鎸佺画鍏虫敞鑷繁鐨勫績鐞嗙姸鎬佸彉鍖栥€傚績鐞嗗仴搴峰拰韬綋鍋ュ悍涓€鏍烽渶瑕佸畾鏈熸鏌ャ€?
+        });
+    }
+
+    if (ratio <= 0.35) {
+        daily.push({
+            title: '鐘舵€佽壇濂斤紝缁х画淇濇寔',
+            content: '鎮ㄥ綋鍓嶇殑蹇冪悊鐘舵€佸浜庡仴搴疯寖鍥淬€傚缓璁繚鎸佺幇鏈夌殑鐢熸椿涔犳儻銆佺淮鎸佺ぞ浜ゆ椿鍔ㄥ拰鍏磋叮鐖卞ソ锛岃繖鏄暱鏈熷績鐞嗗仴搴风殑淇濇姢缃戙€?
+        });
+    }
+
+    return { urgent, important, daily };
+}
+
+function getDimAdvice(dimName, score) {
+    const advices = {
+        '鎯呯华鐘舵€?: score>=6
+            ? '鎸佺画鐨勬儏缁綆钀介渶瑕侀噸瑙嗐€傚皾璇曟瘡澶╄褰曚笁浠剁Н鏋佸皬浜嬶紝鍗充娇鏄緢灏忕殑鎴愬氨銆傚鏋滄儏缁綆钀芥寔缁秴杩囦袱鍛紝寤鸿瀵绘眰涓撲笟璇勪及銆?
+            : '娉ㄦ剰鎯呯华娉㈠姩锛屽彲浠ラ€氳繃鍐欐棩璁般€佷笌鏈嬪弸浜ゆ祦鎴栭€傚害杩愬姩鏉ヨ皟鑺傛儏缁€?,
+        '鐒﹁檻姘村钩': score>=6
+            ? '楂樼劍铏戞按骞抽渶瑕佸共棰勩€傚涔犳笎杩涘紡鑲岃倝鏀炬澗娉曪紙浠庤剼瓒惧埌澶撮儴閫愪竴绱у紶鍐嶆斁鏉撅級锛岃繙绂昏繃搴﹀埡婵€鐨勪俊鎭簮锛屽繀瑕佹椂鍜ㄨ鍖荤敓銆?
+            : '缁冧範鑵瑰紡鍛煎惛锛屾瘡澶╃粰鑷繁10鍒嗛挓"浠€涔堥兘涓嶅仛"鐨勬椂闂存潵缂撹В鐒﹁檻銆?,
+        '鍘嬪姏鎰熺煡': score>=6
+            ? '楂樺帇鍔涚姸鎬佸凡褰卞搷鎮ㄧ殑韬績鍋ュ悍銆傚垪鍑烘墍鏈夊帇鍔涙簮骞舵帓搴忥紝鍏堣В鍐虫渶绱ц揩鐨勶紝瀛︿細鎷掔粷涓嶅繀瑕佺殑棰濆璐熸媴銆?
+            : '鍚堢悊瑙勫垝鏃堕棿锛屽垎娓呰交閲嶇紦鎬ワ紝涓嶈鍚屾椂澶勭悊澶浜嬫儏銆?,
+        '鐫＄湢璐ㄩ噺': score>=6
+            ? '涓ラ噸鐫＄湢闂闇€瑕佷笓涓氬共棰勩€傚缓璁仛鐫＄湢鏃ヨ璁板綍鍏ョ潯鏃堕棿銆侀啋鏉ユ鏁板拰鏃ラ棿鍡滅潯绋嬪害锛屽氨璇婃椂鎻愪緵缁欏尰鐢熷弬鑰冦€?
+            : '鍧氭寔鐫″墠浠紡鎰燂細娓╂按娉¤剼銆佸惉杞婚煶涔愩€佽皟鏆楃伅鍏夛紝甯姪澶ц剳鍒囨崲鍒颁紤鎭ā寮忋€?,
+        '绀句氦鍔熻兘': score>=6
+            ? '绀句氦鍥為伩鍙兘鍔犻噸蹇冪悊鍥版壈銆備粠绾夸笂浜ゆ祦寮€濮嬮噸寤鸿繛鎺ワ紝鍔犲叆鍏磋叮绀剧兢锛屼笉蹇呭己杩嚜宸卞弬鍔犲ぇ鍨嬬ぞ浜ゆ椿鍔ㄣ€?
+            : '淇濇寔鐜版湁绀句氦鍦堬紝瀹氭湡涓庢湅鍙嬭闈㈡垨閫氳瘽锛屽垎浜敓娲讳腑鐨勫枩鎬掑搥涔愩€?,
+        '鑷垜鏁堣兘': score>=6
+            ? '浣庤嚜鎴戞晥鑳芥劅闇€瑕侀噸寤轰俊蹇冦€備粠瀹屾垚灏忎换鍔″紑濮嬬Н绱垚鍔熶綋楠岋紝鍥為【杩囧幓鍏嬫湇鍥伴毦鐨勭粡鍘嗭紝浣犳瘮鑷繁鎯宠薄鐨勬洿鏈夊姏閲忋€?
+            : '缁х画淇濇寔绉瀬蹇冩€侊紝璁惧畾闃舵鎬у皬鐩爣骞跺簡绁濇瘡涓€涓揪鎴愩€?
+    };
+    return advices[dimName] || '璇锋敞鎰忚缁村害鐨勫彉鍖栬秼鍔匡紝淇濇寔鍏虫敞銆?;
+}
+
+function restart() {
+    document.getElementById('welcome').style.display = 'block';
+    document.getElementById('quiz-area').style.display = 'none';
+    document.getElementById('result-area').style.display = 'none';
+    currentQ = 0; answers = {}; selectedOption = null;
+}
+</script>
+</body>
+</html>
